@@ -17,6 +17,7 @@ export function createShip(world) {
     cargo: {}, // resource key -> units
     cargoTotal: 0,
     foundTypes: new Set(),
+    surveyBonusPaid: false,
     thrusting: false,
     braking: false,
     harvest: null, // { planet, progress }
@@ -47,7 +48,10 @@ export function updateShip(ship, input, dt) {
     ship.vy += Math.sin(ship.angle) * SHIP.thrust * dt;
     ship.fuel = Math.max(0, ship.fuel - SHIP.fuelBurn * dt);
     ship.thrusting = true;
-  } else if (!thrust) {
+  } else {
+    // Solar panels recharge whenever the engine is not burning fuel —
+    // including while the thrust key is held on an empty tank, so a
+    // stranded ship always recovers instead of sitting dead in space.
     ship.fuel = Math.min(SHIP.maxFuel, ship.fuel + SHIP.solarTrickle * dt);
   }
 
@@ -81,12 +85,14 @@ export function speedOf(ship) {
   return Math.hypot(ship.vx, ship.vy);
 }
 
-// Scanning reveals a planet's resource and writes it to the log.
+// Scanning reveals a planet's resource, writes it to the log, and pays a
+// survey bounty straight away, so the first minute already earns credits.
 export function scanPlanet(ship, planet, log) {
   if (!planet || planet.scanned) return false;
   planet.scanned = true;
   const res = resourceByKey(planet.resource);
-  log.push(`Scan: ${planet.name} holds ${res.label} — ${planet.remaining} units in reach.`);
+  ship.credits += MISSION.scanBounty;
+  log.push(`Scan: ${planet.name} holds ${res.label} — ${planet.remaining} units in reach. Survey bounty +${MISSION.scanBounty} credits.`);
   ship.scanFlash = 1.2;
   return true;
 }
@@ -107,6 +113,12 @@ export function harvestTick(ship, planet, dt, log) {
   ship.cargoTotal += amount;
   ship.foundTypes.add(planet.resource);
   log.push(`Harvested ${amount} ${res.label} from ${planet.name}. Hold: ${cargoUnits(ship)} units.`);
+  // Charting every resource type pays a one-off survey bonus.
+  if (!ship.surveyBonusPaid && ship.foundTypes.size >= MISSION.resourceTypes) {
+    ship.surveyBonusPaid = true;
+    ship.credits += MISSION.surveyBonus;
+    log.push(`Survey complete — all ${MISSION.resourceTypes} resource types charted. Bonus +${MISSION.surveyBonus} credits.`);
+  }
   ship.harvest = null;
   return amount;
 }

@@ -23,16 +23,32 @@ export function createWorld(seed) {
 
   // A broad belt of drifting rock between the inner and outer planets, plus
   // a few strays near the lanes, so every route has something to dodge.
+  // Nothing spawns on top of the station or a planet's harvest approach:
+  // hits should come from flying careless, never from a rock parked where
+  // the player has to sit still.
   const asteroids = [];
+  const keepOut = (x, y) => {
+    if (Math.hypot(x - STATION.x, y - STATION.y) < 420) return true;
+    for (const p of PLANETS) {
+      if (Math.hypot(x - p.x, y - p.y) < p.radius + 130) return true;
+    }
+    return false;
+  };
   for (let i = 0; i < ASTEROID_COUNT; i++) {
     const belt = i < ASTEROID_COUNT * 0.7;
-    const a = rng() * Math.PI * 2;
-    const r = belt ? range(rng, 1250, 1750) : range(rng, 300, 2300);
-    const x = WORLD.w / 2 + Math.cos(a) * r * 1.25;
-    const y = WORLD.h / 2 + Math.sin(a) * r;
+    let x, y;
+    for (let tries = 0; tries < 12; tries++) {
+      const a = rng() * Math.PI * 2;
+      const r = belt ? range(rng, 1250, 1750) : range(rng, 300, 2300);
+      x = WORLD.w / 2 + Math.cos(a) * r * 1.25;
+      y = WORLD.h / 2 + Math.sin(a) * r;
+      x = Math.max(80, Math.min(WORLD.w - 80, x));
+      y = Math.max(80, Math.min(WORLD.h - 80, y));
+      if (!keepOut(x, y)) break;
+    }
     asteroids.push({
-      x: Math.max(80, Math.min(WORLD.w - 80, x)),
-      y: Math.max(80, Math.min(WORLD.h - 80, y)),
+      x,
+      y,
       r: range(rng, 10, 26),
       vx: range(rng, -9, 9),
       vy: range(rng, -9, 9),

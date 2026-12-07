@@ -4,6 +4,7 @@
 // with canvas paths and gradients; the game ships no image files.
 
 import { MISSION, RESOURCES, VIEW_H, VIEW_W, WORLD, resourceByKey } from './config.js';
+import { nearestPlanet } from './world.js';
 
 const FONT = '"Segoe UI", system-ui, sans-serif';
 const MONO = '"Cascadia Code", "SF Mono", Consolas, monospace';
@@ -383,6 +384,32 @@ function drawHud(ctx, game) {
     text(ctx, goal, VIEW_W / 2, 62, 13, '#e8f2ff', FONT, 'center');
   }
 
+  // Contextual action prompt: tell the player exactly what to do next,
+  // right where they are, instead of making them re-read the title screen.
+  const near = nearestPlanet(game.world, ship.x, ship.y, 300);
+  const speed = Math.hypot(ship.vx, ship.vy);
+  let prompt = '';
+  if (near) {
+    const p = near.planet;
+    if (!p.scanned && near.gap < 260) {
+      prompt = `Press E to scan ${p.name}`;
+    } else if (p.scanned && p.remaining > 0) {
+      if (near.gap < 60) {
+        prompt = speed < 70
+          ? `Hold F to harvest ${resourceByKey(p.resource).label}`
+          : `Slow down to harvest — speed ${Math.round(speed)} (need under 70)`;
+      } else if (near.gap < 260) {
+        prompt = `Move closer to ${p.name} to harvest ${resourceByKey(p.resource).label}`;
+      }
+    }
+  }
+  if (!prompt && ship.fuel < 25 && !ship.docked) {
+    prompt = 'LOW FUEL — release thrust to recharge on solar power, or dock at Haven Station';
+  }
+  if (prompt) {
+    text(ctx, prompt, VIEW_W / 2, 130, 13, '#ffd94d', MONO, 'center');
+  }
+
   // Scan flash banner.
   if (ship.scanFlash > 0 && game.lastScan) {
     ctx.globalAlpha = Math.min(1, ship.scanFlash);
@@ -403,7 +430,7 @@ function drawTitle(ctx, game, time) {
   text(ctx, 'NOVA DRIFT', VIEW_W / 2, 190, 64, '#ffd94d', FONT, 'center');
   text(ctx, 'A SALVAGE RUN IN THE AURELIA SYSTEM', VIEW_W / 2, 238, 18, '#cfe0f5', MONO, 'center');
   text(ctx, 'Pilot the Kestrel. Scan five worlds, harvest what they hold,', VIEW_W / 2, 300, 15, '#e8f2ff', FONT, 'center');
-  text(ctx, 'and sell it at Haven Station. Earn 150 credits before your hull gives out.', VIEW_W / 2, 324, 15, '#e8f2ff', FONT, 'center');
+  text(ctx, `and sell it at Haven Station. Earn ${MISSION.creditsGoal} credits — surveys pay bounties.`, VIEW_W / 2, 324, 15, '#e8f2ff', FONT, 'center');
   text(ctx, 'ARROWS / WASD — fly      E — scan      Hold F — harvest      G — sell at station', VIEW_W / 2, 380, 14, '#9fb4d8', MONO, 'center');
   text(ctx, 'CLICK a planet to plot a course      S — brake      P — pause      M — sound', VIEW_W / 2, 404, 14, '#9fb4d8', MONO, 'center');
   const pulse = 0.6 + 0.4 * Math.sin(time * 3);

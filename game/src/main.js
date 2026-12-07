@@ -94,7 +94,7 @@ function collide(dt) {
       ship.x = p.x + nx * min;
       ship.y = p.y + ny * min;
       if (into > 80) {
-        const hurt = Math.round((into - 80) / 9);
+        const hurt = Math.round((into - 80) / 12);
         ship.vx = nx * into * 0.4 + ship.vx * 0.3;
         ship.vy = ny * into * 0.4 + ship.vy * 0.3;
         if (game.damageCooldown <= 0) {
@@ -159,7 +159,7 @@ function collide(dt) {
       ship.vy *= 0.6;
       if (game.damageCooldown <= 0) {
         game.damageCooldown = 0.7;
-        const hurt = Math.round(6 + speed / 22);
+        const hurt = Math.round(4 + speed / 30);
         audio.thud();
         spawnParticles(ship.x, ship.y, 14, '#ff9a3d', 90);
         if (damageShip(ship, hurt)) return 'over';

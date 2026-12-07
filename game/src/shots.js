@@ -31,12 +31,12 @@ const PRESETS = {
     game.ship.fuel = 71;
     game.ship.hull = 92;
     game.time = 318;
-    game.lastScan = 'Scan: Ember holds Titanium — 31 units in reach.';
+    game.lastScan = 'Scan: Ember holds Titanium — 31 units in reach. Survey bounty +6 credits.';
     game.ship.scanFlash = 999;
     game.navTarget = ember;
     setLog(game, [
       'Launched from Haven Station. Aurelia system ahead.',
-      'Scan: Ember holds Titanium — 31 units in reach.',
+      'Scan: Ember holds Titanium — 31 units in reach. Survey bounty +6 credits.',
       'Harvested 12 Titanium from Ember. Hold: 12 units.',
       'Scan: Verdant holds Water Ice — 28 units in reach.',
     ]);
@@ -95,14 +95,14 @@ const PRESETS = {
     const s = game.world.station;
     game.ship.cargo = {};
     game.ship.foundTypes = new Set(['titanium', 'ice', 'helium', 'xeno', 'plasma']);
-    game.ship.credits = 164;
+    game.ship.credits = 214;
     game.ship.fuel = 88;
     game.ship.hull = 96;
     game.time = 742;
-    game.stats = { credits: 164, time: 742, scanned: 6, hauled: 61, types: 5 };
+    game.stats = { credits: 214, time: 742, scanned: 6, hauled: 61, types: 5 };
     for (const p of game.world.planets) p.scanned = true;
     setLog(game, [
-      'Sold 49 units at Haven Station for 164 credits. Total: 164.',
+      'Sold 49 units at Haven Station for 164 credits. Total: 214.',
       'Mission goal reached. The Kestrel comes home.',
     ]);
     placeShip(game, s.x + 200, s.y - 100, -2.6);

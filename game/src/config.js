@@ -17,17 +17,19 @@ export const SHIP = {
   maxFuel: 100,
   fuelBurn: 7, // per second of thrust
   brakeBurn: 2,
-  solarTrickle: 1.6, // fuel regained per second while not thrusting
+  solarTrickle: 2.2, // fuel regained per second while not burning fuel
   maxHull: 100,
 };
 
 // Mission targets.
 export const MISSION = {
-  creditsGoal: 150,
+  creditsGoal: 200,
   resourceTypes: 5,
-  harvestSeconds: 2.4,
+  harvestSeconds: 2.0,
   harvestYieldMin: 4,
   harvestYieldMax: 8,
+  scanBounty: 6, // credits paid for the first scan of each planet
+  surveyBonus: 20, // credits paid once all five resource types are found
 };
 
 // Resources: key, label, colour, price per unit in credits.
@@ -82,6 +84,6 @@ export const STATION = {
   name: 'Haven Station', x: 2600, y: 1850, radius: 46,
 };
 
-export const ASTEROID_COUNT = 64;
+export const ASTEROID_COUNT = 56;
 export const FUEL_CELL_COUNT = 10;
 export const STAR_LAYERS = [90, 60, 36];
